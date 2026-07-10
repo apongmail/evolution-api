@@ -1,11 +1,9 @@
-import { HttpStatus } from '@api/routes/index.router';
+import { HttpStatus } from '@api/constants/http-status';
 
-export class InternalServerErrorException {
+import { HttpException } from './http.exception';
+
+export class InternalServerErrorException extends HttpException {
   constructor(...objectError: any[]) {
-    throw {
-      status: HttpStatus.INTERNAL_SERVER_ERROR,
-      error: 'Internal Server Error',
-      message: objectError.length > 0 ? objectError : undefined,
-    };
+    super(HttpStatus.INTERNAL_SERVER_ERROR, 'Internal Server Error', objectError);
   }
 }

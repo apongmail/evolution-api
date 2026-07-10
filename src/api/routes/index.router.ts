@@ -1,3 +1,4 @@
+import { HttpStatus } from '@api/constants/http-status';
 import { authGuard } from '@api/guards/auth.guard';
 import { instanceExistsGuard, instanceLoggedGuard } from '@api/guards/instance.guard';
 import Telemetry from '@api/guards/telemetry.guard';
@@ -24,16 +25,6 @@ import { MessageRouter } from './sendMessage.router';
 import { SettingsRouter } from './settings.router';
 import { TemplateRouter } from './template.router';
 import { ViewsRouter } from './view.router';
-
-enum HttpStatus {
-  OK = 200,
-  CREATED = 201,
-  NOT_FOUND = 404,
-  FORBIDDEN = 403,
-  BAD_REQUEST = 400,
-  UNAUTHORIZED = 401,
-  INTERNAL_SERVER_ERROR = 500,
-}
 
 const router: Router = Router();
 const serverConfig = configService.get('SERVER');

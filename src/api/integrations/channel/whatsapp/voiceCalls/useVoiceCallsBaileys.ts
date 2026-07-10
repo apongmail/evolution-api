@@ -1,7 +1,10 @@
+import { Logger } from '@config/logger.config';
 import { ConnectionState, WAConnectionState, WASocket } from 'baileys';
 import { io, Socket } from 'socket.io-client';
 
 import { ClientToServerEvents, ServerToClientEvents } from './transport.type';
+
+const logger = new Logger('VoiceCallsBaileys');
 
 let baileys_connection_state: WAConnectionState = 'close';
 
@@ -9,7 +12,7 @@ export const useVoiceCallsBaileys = async (
   wavoip_token: string,
   baileys_sock: WASocket,
   status?: WAConnectionState,
-  logger?: boolean,
+  enableLogger?: boolean,
 ) => {
   baileys_connection_state = status ?? 'close';
 
@@ -19,7 +22,7 @@ export const useVoiceCallsBaileys = async (
   });
 
   socket.on('connect', () => {
-    if (logger) console.log('[*] - Wavoip connected', socket.id);
+    if (enableLogger) logger.log(`[*] - Wavoip connected ${socket.id}`);
 
     socket.emit(
       'init',
@@ -30,18 +33,18 @@ export const useVoiceCallsBaileys = async (
   });
 
   socket.on('disconnect', () => {
-    if (logger) console.log('[*] - Wavoip disconnect');
+    if (enableLogger) logger.log('[*] - Wavoip disconnect');
   });
 
   socket.on('connect_error', (error) => {
     if (socket.active) {
-      if (logger)
-        console.log(
+      if (enableLogger)
+        logger.log([
           '[*] - Wavoip connection error temporary failure, the socket will automatically try to reconnect',
           error,
-        );
+        ]);
     } else {
-      if (logger) console.log('[*] - Wavoip connection error', error.message);
+      if (enableLogger) logger.log(`[*] - Wavoip connection error ${error.message}`);
     }
   });
 
@@ -51,9 +54,9 @@ export const useVoiceCallsBaileys = async (
 
       callback(response);
 
-      if (logger) console.log('[*] Success on call onWhatsApp function', response, jid);
+      if (enableLogger) logger.log(['[*] Success on call onWhatsApp function', response, jid]);
     } catch (error) {
-      if (logger) console.error('[*] Error on call onWhatsApp function', error);
+      if (enableLogger) logger.error(['[*] Error on call onWhatsApp function', error]);
     }
   });
 
@@ -63,9 +66,9 @@ export const useVoiceCallsBaileys = async (
 
       callback(response);
 
-      if (logger) console.log('[*] Success on call profilePictureUrl function', response);
+      if (enableLogger) logger.log(['[*] Success on call profilePictureUrl function', response]);
     } catch (error) {
-      if (logger) console.error('[*] Error on call profilePictureUrl function', error);
+      if (enableLogger) logger.error(['[*] Error on call profilePictureUrl function', error]);
     }
   });
 
@@ -75,9 +78,9 @@ export const useVoiceCallsBaileys = async (
 
       callback(response);
 
-      if (logger) console.log('[*] Success on call assertSessions function', response);
+      if (enableLogger) logger.log(['[*] Success on call assertSessions function', response]);
     } catch (error) {
-      if (logger) console.error('[*] Error on call assertSessions function', error);
+      if (enableLogger) logger.error(['[*] Error on call assertSessions function', error]);
     }
   });
 
@@ -87,9 +90,9 @@ export const useVoiceCallsBaileys = async (
 
       callback(response, true);
 
-      if (logger) console.log('[*] Success on call createParticipantNodes function', response);
+      if (enableLogger) logger.log(['[*] Success on call createParticipantNodes function', response]);
     } catch (error) {
-      if (logger) console.error('[*] Error on call createParticipantNodes function', error);
+      if (enableLogger) logger.error(['[*] Error on call createParticipantNodes function', error]);
     }
   });
 
@@ -99,9 +102,9 @@ export const useVoiceCallsBaileys = async (
 
       callback(response);
 
-      if (logger) console.log('[*] Success on call getUSyncDevices function', response);
+      if (enableLogger) logger.log(['[*] Success on call getUSyncDevices function', response]);
     } catch (error) {
-      if (logger) console.error('[*] Error on call getUSyncDevices function', error);
+      if (enableLogger) logger.error(['[*] Error on call getUSyncDevices function', error]);
     }
   });
 
@@ -111,22 +114,22 @@ export const useVoiceCallsBaileys = async (
 
       callback(response);
 
-      if (logger) console.log('[*] Success on call generateMessageTag function', response);
+      if (enableLogger) logger.log(['[*] Success on call generateMessageTag function', response]);
     } catch (error) {
-      if (logger) console.error('[*] Error on call generateMessageTag function', error);
+      if (enableLogger) logger.error(['[*] Error on call generateMessageTag function', error]);
     }
   });
 
   socket.on('sendNode', async (stanza, callback) => {
     try {
-      console.log('sendNode', JSON.stringify(stanza));
+      logger.verbose(`sendNode ${JSON.stringify(stanza)}`);
       const response = await baileys_sock.sendNode(stanza);
 
       callback(true);
 
-      if (logger) console.log('[*] Success on call sendNode function', response);
+      if (enableLogger) logger.log(['[*] Success on call sendNode function', response]);
     } catch (error) {
-      if (logger) console.error('[*] Error on call sendNode function', error);
+      if (enableLogger) logger.error(['[*] Error on call sendNode function', error]);
     }
   });
 
@@ -140,9 +143,9 @@ export const useVoiceCallsBaileys = async (
 
       callback(response);
 
-      if (logger) console.log('[*] Success on call signalRepository:decryptMessage function', response);
+      if (enableLogger) logger.log(['[*] Success on call signalRepository:decryptMessage function', response]);
     } catch (error) {
-      if (logger) console.error('[*] Error on call signalRepository:decryptMessage function', error);
+      if (enableLogger) logger.error(['[*] Error on call signalRepository:decryptMessage function', error]);
     }
   });
 
@@ -168,12 +171,12 @@ export const useVoiceCallsBaileys = async (
   });
 
   baileys_sock.ws.on('CB:call', (packet) => {
-    if (logger) console.log('[*] Signling received');
+    if (enableLogger) logger.log('[*] Signling received');
     socket.volatile.timeout(1000).emit('CB:call', packet);
   });
 
   baileys_sock.ws.on('CB:ack,class:call', (packet) => {
-    if (logger) console.log('[*] Signling ack received');
+    if (enableLogger) logger.log('[*] Signling ack received');
     socket.volatile.timeout(1000).emit('CB:ack,class:call', packet);
   });
 

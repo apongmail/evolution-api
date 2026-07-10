@@ -1,11 +1,9 @@
-import { HttpStatus } from '@api/routes/index.router';
+import { HttpStatus } from '@api/constants/http-status';
 
-export class UnauthorizedException {
+import { HttpException } from './http.exception';
+
+export class UnauthorizedException extends HttpException {
   constructor(...objectError: any[]) {
-    throw {
-      status: HttpStatus.UNAUTHORIZED,
-      error: 'Unauthorized',
-      message: objectError.length > 0 ? objectError : 'Unauthorized',
-    };
+    super(HttpStatus.UNAUTHORIZED, 'Unauthorized', objectError, 'Unauthorized');
   }
 }

@@ -1,11 +1,9 @@
-import { HttpStatus } from '@api/routes/index.router';
+import { HttpStatus } from '@api/constants/http-status';
 
-export class ForbiddenException {
+import { HttpException } from './http.exception';
+
+export class ForbiddenException extends HttpException {
   constructor(...objectError: any[]) {
-    throw {
-      status: HttpStatus.FORBIDDEN,
-      error: 'Forbidden',
-      message: objectError.length > 0 ? objectError : undefined,
-    };
+    super(HttpStatus.FORBIDDEN, 'Forbidden', objectError);
   }
 }

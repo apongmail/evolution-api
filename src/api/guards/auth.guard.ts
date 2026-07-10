@@ -2,10 +2,20 @@ import { InstanceDto } from '@api/dto/instance.dto';
 import { prismaRepository } from '@api/server.module';
 import { Auth, configService, Database } from '@config/env.config';
 import { Logger } from '@config/logger.config';
-import { ForbiddenException, UnauthorizedException } from '@exceptions';
+import { UnauthorizedException } from '@exceptions';
+import { timingSafeEqual } from 'crypto';
 import { NextFunction, Request, Response } from 'express';
 
 const logger = new Logger('GUARD');
+
+function safeCompare(expected: string, provided: string): boolean {
+  const expectedBuffer = Buffer.from(expected);
+  const providedBuffer = Buffer.from(provided);
+  if (expectedBuffer.length !== providedBuffer.length) {
+    return false;
+  }
+  return timingSafeEqual(expectedBuffer, providedBuffer);
+}
 
 async function apikey(req: Request, _: Response, next: NextFunction) {
   const env = configService.get<Auth>('AUTHENTICATION').API_KEY;
@@ -16,13 +26,10 @@ async function apikey(req: Request, _: Response, next: NextFunction) {
     throw new UnauthorizedException();
   }
 
-  if (env.KEY === key) {
+  if (env.KEY && safeCompare(env.KEY, key)) {
     return next();
   }
 
-  if ((req.originalUrl.includes('/instance/create') || req.originalUrl.includes('/instance/fetchInstances')) && !key) {
-    throw new ForbiddenException('Missing global api key', 'The global api key must be set');
-  }
   const param = req.params as unknown as InstanceDto;
 
   try {
@@ -30,7 +37,7 @@ async function apikey(req: Request, _: Response, next: NextFunction) {
       const instance = await prismaRepository.instance.findUnique({
         where: { name: param.instanceName },
       });
-      if (instance.token === key) {
+      if (instance?.token && safeCompare(instance.token, key)) {
         return next();
       }
     } else {

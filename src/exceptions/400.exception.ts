@@ -1,11 +1,9 @@
-import { HttpStatus } from '@api/routes/index.router';
+import { HttpStatus } from '@api/constants/http-status';
 
-export class BadRequestException {
+import { HttpException } from './http.exception';
+
+export class BadRequestException extends HttpException {
   constructor(...objectError: any[]) {
-    throw {
-      status: HttpStatus.BAD_REQUEST,
-      error: 'Bad Request',
-      message: objectError.length > 0 ? objectError : undefined,
-    };
+    super(HttpStatus.BAD_REQUEST, 'Bad Request', objectError);
   }
 }

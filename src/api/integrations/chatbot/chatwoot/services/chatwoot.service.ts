@@ -357,7 +357,7 @@ export class ChatwootService {
       }
 
       this.logger.error('Error creating contact');
-      console.log(error);
+      this.logger.error(error);
       return null;
     }
   }

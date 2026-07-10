@@ -1,11 +1,9 @@
-import { HttpStatus } from '@api/routes/index.router';
+import { HttpStatus } from '@api/constants/http-status';
 
-export class NotFoundException {
+import { HttpException } from './http.exception';
+
+export class NotFoundException extends HttpException {
   constructor(...objectError: any[]) {
-    throw {
-      status: HttpStatus.NOT_FOUND,
-      error: 'Not Found',
-      message: objectError.length > 0 ? objectError : undefined,
-    };
+    super(HttpStatus.NOT_FOUND, 'Not Found', objectError);
   }
 }
